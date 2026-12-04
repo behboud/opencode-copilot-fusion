@@ -6,11 +6,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/IcyHot09/opencode-copilot-fusion.git"
+    "url": "git+https://github.com/behboud/opencode-copilot-fusion.git"
   },
-  "homepage": "https://github.com/IcyHot09/opencode-copilot-fusion#readme",
+  "homepage": "https://github.com/behboud/opencode-copilot-fusion#readme",
   "bugs": {
-    "url": "https://github.com/IcyHot09/opencode-copilot-fusion/issues"
+    "url": "https://github.com/behboud/opencode-copilot-fusion/issues"
   },
   "engines": {
     "node": ">=22"
