@@ -1,0 +1,64 @@
+name: publish git distribution
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: git-distribution
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - name: Create prebuilt package
+        run: |
+          mkdir -p "$RUNNER_TEMP/distribution"
+          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP" --json > "$RUNNER_TEMP/pack.json"
+          tarball=$(node -p "require(process.env.RUNNER_TEMP + '/pack.json')[0].filename")
+          tar -xzf "$RUNNER_TEMP/$tarball" -C "$RUNNER_TEMP/distribution" --strip-components=1
+          node -e "const fs = require('node:fs'); const p = process.env.RUNNER_TEMP + '/distribution/package.json'; const pkg = JSON.parse(fs.readFileSync(p)); delete pkg.scripts; delete pkg.devDependencies; fs.writeFileSync(p, JSON.stringify(pkg, null, 2) + '\\n')"
+      - name: Test Git package installation
+        run: |
+          cp -R "$RUNNER_TEMP/distribution" "$RUNNER_TEMP/package-test-repo"
+          git -C "$RUNNER_TEMP/package-test-repo" init -b main
+          git -C "$RUNNER_TEMP/package-test-repo" config user.name test
+          git -C "$RUNNER_TEMP/package-test-repo" config user.email test@example.com
+          git -C "$RUNNER_TEMP/package-test-repo" add -A
+          git -C "$RUNNER_TEMP/package-test-repo" commit -m test
+          mkdir -p "$RUNNER_TEMP/package-test-install"
+          npm install --prefix "$RUNNER_TEMP/package-test-install" "git+file://$RUNNER_TEMP/package-test-repo" --no-audit --no-fund
+          node --input-type=module -e "await import(process.argv[1])" "file://$RUNNER_TEMP/package-test-install/node_modules/opencode-copilot-fusion/dist/index.js"
+      - name: Publish distribution branch
+        working-directory: ${{ runner.temp }}/distribution
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          git init -b distribution
+          git config user.name github-actions\[bot\]
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          if git ls-remote --exit-code --heads origin distribution >/dev/null; then
+            git fetch origin distribution
+            git reset --soft FETCH_HEAD
+          fi
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Build distribution from $GITHUB_SHA"
+          fi
+          git push origin HEAD:refs/heads/distribution

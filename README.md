@@ -1,7 +1,8 @@
 # opencode-copilot-fusion
 
-[![ci](https://github.com/IcyHot09/opencode-copilot-fusion/actions/workflows/ci.yml/badge.svg)](https://github.com/IcyHot09/opencode-copilot-fusion/actions/workflows/ci.yml)
-[![release](https://img.shields.io/github/v/release/IcyHot09/opencode-copilot-fusion.svg)](https://github.com/IcyHot09/opencode-copilot-fusion/releases/latest)
+[![ci](https://github.com/behboud/opencode-copilot-fusion/actions/workflows/ci.yml/badge.svg)](https://github.com/behboud/opencode-copilot-fusion/actions/workflows/ci.yml)
+
+This is a fork of [IcyHot09/opencode-copilot-fusion](https://github.com/IcyHot09/opencode-copilot-fusion).
 
 Use GitHub Copilot Fusion in opencode. The plugin routes each turn to Fusion's model router. The unmodified request is always a valid call to one model. If routing fails, the turn runs as if the plugin were not installed.
 
@@ -58,20 +59,12 @@ Add this to your `opencode.json`:
 ```jsonc
 {
   "$schema": "https://opencode.ai/config.json",
-  "plugins": ["git+https://github.com/IcyHot09/opencode-copilot-fusion.git#v0.2.3"],
+  "plugins": ["git+ssh://git@github.com/behboud/opencode-copilot-fusion.git#distribution"],
   "model": "github-copilot/fusion",
 }
 ```
 
-Or install the release tarball:
-
-```sh
-mkdir -p ~/.config/opencode/plugins/opencode-copilot-fusion
-curl -L -o fusion.tgz https://github.com/IcyHot09/opencode-copilot-fusion/releases/download/v0.2.3/opencode-copilot-fusion-0.2.3.tgz
-tar -xzf fusion.tgz -C ~/.config/opencode/plugins/opencode-copilot-fusion --strip-components=1
-```
-
-opencode discovers plugins in `~/.config/opencode/plugins/` at startup. Restart opencode if the model does not appear. Windows ships `tar`, so the same commands work in PowerShell.
+The `distribution` branch contains the prebuilt package and is updated by GitHub Actions after changes to `main`. OpenCode installs its runtime dependencies automatically. Use the HTTPS URL instead if GitHub SSH is not configured.
 
 Or use a local folder. Run `npm install && npm run build` in that folder first:
 
