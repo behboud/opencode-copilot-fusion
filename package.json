@@ -1,0 +1,38 @@
+{
+  "name": "opencode-copilot-fusion",
+  "version": "0.2.3",
+  "description": "Use GitHub Copilot Fusion in opencode: /auto routing with session-anchored stickiness, Fusion tiers via reasoning-effort variants, reusing opencode's stored Copilot OAuth.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/behboud/opencode-copilot-fusion.git"
+  },
+  "homepage": "https://github.com/behboud/opencode-copilot-fusion#readme",
+  "bugs": {
+    "url": "https://github.com/behboud/opencode-copilot-fusion/issues"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "opencode",
+    "github-copilot",
+    "copilot-fusion",
+    "plugin"
+  ],
+  "dependencies": {
+    "@opencode/plugin": "2.2.5"
+  }
+}

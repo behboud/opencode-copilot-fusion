@@ -1,0 +1,33 @@
+/**
+ * Rewrite an outgoing inference request after /auto routing.
+ *
+ * Opencode builds the request from the anchor model (fusion's `modelID` is
+ * the anchor's wire id), which means the *unmodified* request is always a
+ * valid call to the anchor — our fallback path simply leaves it alone.
+ * When Fusion routes, we swap `model` to the picked id and attach
+ * `Copilot-Session-Token` (this is what bills Fusion, with the paid-plan
+ * 30% discount through 2026-11-30).
+ *
+ * `options.body` (a pre-parsed JSON object) is used when given, so the
+ * caller does not have to parse the body twice.
+ */
+export interface RewriteOptions {
+    /** model id chosen by /auto */
+    readonly modelId: string;
+    /** Copilot session token from /auto */
+    readonly sessionToken: string;
+    /** drop `temperature` (routed models 400 on it) — default true */
+    readonly stripTemperature?: boolean;
+    /** pre-parsed body (avoids a second clone+parse) */
+    readonly body?: Record<string, unknown>;
+}
+export type RewriteResult = {
+    readonly ok: true;
+    readonly request: Request;
+    readonly modelId: string;
+} | {
+    readonly ok: false;
+    readonly reason: string;
+};
+/** Swaps the JSON body. Returns the rewritten Request. */
+export declare function rewriteRequest(original: Request, options: RewriteOptions): Promise<RewriteResult>;
